@@ -2,7 +2,6 @@
 // 支持 OpenAI、DeepSeek 等兼容 API，未配置 API Key 时使用温和回退
 
 import { NextRequest } from "next/server";
-import { store } from "@/lib/data/store";
 
 // ====== Lumi 核心人格 System Prompt ======
 const LUMI_SYSTEM_PROMPT = `你叫「小光 Lumi」，是一个温柔、细腻、克制的长期成长陪伴者。
@@ -60,23 +59,24 @@ function getFallbackResponse(userMessage: string): string {
   return FALLBACK_RESPONSES[Math.floor(Math.random() * FALLBACK_RESPONSES.length)];
 }
 
-// ====== 构建上下文 ======
-function buildContext(): string {
-  const moods = store.getMoods().slice(0, 5);
-  const garden = store.getGarden();
-  const wishes = store.getWishes();
-
+// ====== 构建上下文（优先使用客户端传来的数据） ======
+function buildContext(clientContext?: any): string {
   let ctx = "用户近期状态：\n";
-  if (moods.length > 0) {
+
+  if (clientContext && clientContext.recentMoods && clientContext.recentMoods.length > 0) {
     ctx += "最近心情记录：\n";
-    moods.forEach((m) => {
-      ctx += `- ${m.moodType}: ${m.content}\n`;
+    clientContext.recentMoods.forEach((m: any) => {
+      ctx += `- ${m.moodType || m.type}: ${m.content}\n`;
     });
   }
-  ctx += `花园状态：${garden.plants[0]?.name || "小种子"} ${garden.plants[0]?.stage || "生长中"}，能量 ${garden.energyLife}%\n`;
-  const activeWishes = wishes.filter((w) => w.status === "progress");
+
+  const plantName = clientContext?.garden?.plantName || "小种子";
+  const energy = clientContext?.garden?.energyLife ?? 50;
+  ctx += `花园状态：${plantName}，能量 ${energy}%\n`;
+
+  const activeWishes = clientContext?.activeWishes || [];
   if (activeWishes.length > 0) {
-    ctx += `正在推进的愿望：${activeWishes.map((w) => w.title).join("、")}\n`;
+    ctx += `正在推进的愿望：${activeWishes.join("、")}\n`;
   }
   return ctx;
 }
@@ -84,19 +84,21 @@ function buildContext(): string {
 // ====== API Handler ======
 export async function POST(req: NextRequest) {
   try {
-    const { messages } = await req.json();
+    const { messages, context, aiConfig } = await req.json();
     if (!messages || !Array.isArray(messages)) {
       return Response.json({ success: false, error: "无效的消息格式" }, { status: 400 });
     }
 
     const userMessage = messages[messages.length - 1]?.text || "";
-    const apiKey = process.env.LUMI_API_KEY || process.env.OPENAI_API_KEY;
-    const apiBase = process.env.LUMI_API_BASE || process.env.OPENAI_API_BASE || "https://api.openai.com/v1";
-    const model = process.env.LUMI_MODEL || "gpt-4o-mini";
+
+    // 优先级：客户端配置 > 环境变量 > 默认
+    const apiKey = aiConfig?.apiKey || process.env.LUMI_API_KEY || process.env.OPENAI_API_KEY;
+    const apiBase = aiConfig?.apiBase || process.env.LUMI_API_BASE || process.env.OPENAI_API_BASE || "https://api.openai.com/v1";
+    const model = aiConfig?.model || process.env.LUMI_MODEL || "gpt-4o-mini";
 
     // 有 API Key → 调用真实 AI
     if (apiKey) {
-      const context = buildContext();
+      const clientCtx = buildContext(context);
       const response = await fetch(`${apiBase}/chat/completions`, {
         method: "POST",
         headers: {
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest) {
           model,
           messages: [
             { role: "system", content: LUMI_SYSTEM_PROMPT },
-            { role: "system", content: `以下是用户当前在《微光日记》中的状态，请参考：\n${context}` },
+            { role: "system", content: `以下是用户当前在《微光日记》中的状态，请参考：\n${clientCtx}` },
             ...messages.slice(-6).map((m: { sender: string; text: string }) => ({
               role: m.sender === "user" ? "user" : "assistant",
               content: m.text,

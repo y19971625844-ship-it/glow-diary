@@ -1,7 +1,8 @@
 "use client";
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Droplets, Sun } from "lucide-react";
+import { clientStore } from "@/lib/data/client-store";
 
 const PLANT_STAGES = [
   { min:0, max:30, emoji:"🌱", name:"小种子", desc:"一颗小种子，正在土壤里安静等待 🌱", color:"from-amber-500/10 to-sage/10" },
@@ -20,29 +21,34 @@ function EvolveParticles({ active }: { active: boolean }) {
 }
 
 export default function GardenPage() {
-  const [gardenData, setGardenData] = useState({ energy:45, maxEnergy:100, companions:["小橘猫 (正在午睡 🐱)"] });
+  const [energy, setEnergy] = useState(10);
   const [wateredToday, setWateredToday] = useState(false);
   const [showDrops, setShowDrops] = useState(false);
   const [plantBounce, setPlantBounce] = useState(false);
   const [showEvolve, setShowEvolve] = useState(false);
-  const stage = useMemo(() => getPlantStage(gardenData.energy), [gardenData.energy]);
+  const stage = useMemo(() => getPlantStage(energy), [energy]);
+  const maxEnergy = 100;
 
-  const handleWater = useCallback(async () => {
+  useEffect(() => {
+    const g = clientStore.getGarden();
+    setEnergy(g.energyLife);
+    const today = new Date().toISOString().slice(0, 10);
+    setWateredToday(g.lastWateredDate === today);
+  }, []);
+
+  const handleWater = useCallback(() => {
     if (wateredToday) return;
     setShowDrops(true); setPlantBounce(true); setWateredToday(true);
-    try {
-      const res = await fetch("/api/garden", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"water"}) });
-      const data = await res.json();
-      const newEnergy = data.success&&data.data ? data.data.energyLife : Math.min(gardenData.maxEnergy, gardenData.energy+15);
-      if (getPlantStage(newEnergy).name !== stage.name) { setShowEvolve(true); setTimeout(()=>setShowEvolve(false), 1500); }
-      setGardenData(p=>({...p,energy:newEnergy}));
-    } catch {
-      const ne = Math.min(gardenData.maxEnergy, gardenData.energy+15);
-      if (getPlantStage(ne).name !== stage.name) { setShowEvolve(true); setTimeout(()=>setShowEvolve(false), 1500); }
-      setGardenData(p=>({...p,energy:ne}));
+    const prevStage = getPlantStage(energy);
+    const g = clientStore.waterPlant();
+    const newEnergy = g.energyLife;
+    setEnergy(newEnergy);
+    if (getPlantStage(newEnergy).name !== prevStage.name) {
+      setShowEvolve(true);
+      setTimeout(()=>setShowEvolve(false), 1500);
     }
     setTimeout(()=>{setShowDrops(false);setPlantBounce(false)},1000);
-  }, [wateredToday, gardenData.energy, gardenData.maxEnergy, stage.name]);
+  }, [wateredToday, energy]);
 
   return (
     <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#1A3328] via-[#1B1238] transition-colors duration-1000">
@@ -68,8 +74,8 @@ export default function GardenPage() {
         </div>
 
         <div className="space-y-1.5 pt-3 border-t border-white/10">
-          <div className="flex justify-between items-center text-xs text-gray-400"><span>生命能量积累</span><span className="font-medium text-gray-200">{gardenData.energy}/{gardenData.maxEnergy}</span></div>
-          <div className="w-full h-2.5 bg-white/5 rounded-full overflow-hidden"><motion.div initial={{width:0}} animate={{width:`${(gardenData.energy/gardenData.maxEnergy)*100}%`}} transition={{duration:.8}} className="h-full bg-gradient-to-r from-sage to-sakura rounded-full"/></div>
+          <div className="flex justify-between items-center text-xs text-gray-400"><span>生命能量积累</span><span className="font-light text-gray-200">{energy}/{maxEnergy}</span></div>
+          <div className="w-full h-2.5 bg-white/5 rounded-full overflow-hidden"><motion.div initial={{width:0}} animate={{width:`${(energy/maxEnergy)*100}%`}} transition={{duration:.8}} className="h-full bg-gradient-to-r from-sage to-sakura rounded-full"/></div>
         </div>
       </motion.section>
 

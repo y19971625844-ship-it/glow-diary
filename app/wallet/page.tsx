@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion";
 import { PiggyBank, Plus, ArrowLeft, DollarSign } from "lucide-react";
 import Link from "next/link";
+import { clientStore, SavingsGoal as StoreGoal } from "@/lib/data/client-store";
 
 interface SavingsGoal { id:string; title:string; target:number; saved:number; icon:string; linkedWish:string; }
 const quickAmounts = [10,50,100,200,500];
@@ -37,22 +38,27 @@ export default function WalletPage() {
   const [shakeJar, setShakeJar] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { fetch("/api/wallet").then(r=>r.json()).then(d=>{if(d.success&&d.data)setGoals(d.data.map((g:{id:string;title:string;target:number;saved:number;icon:string;linkedWishId:string})=>({id:g.id,title:g.title,target:g.target,saved:g.saved,icon:g.icon,linkedWish:g.linkedWishId?"关联愿望":"为未来存一点"})))}).catch(()=>{}).finally(()=>setLoading(false)) },[]);
+  useEffect(() => {
+    const gs = clientStore.getGoals();
+    setGoals(gs.map((g:StoreGoal)=>({id:g.id,title:g.title,target:g.target,saved:g.saved,icon:g.icon||"💫",linkedWish:g.linkedWishId?"关联愿望":"为未来存一点"})));
+    setLoading(false);
+  }, []);
 
   const totalSaved = goals.reduce((s,g)=>s+g.saved,0);
   const totalTarget = goals.reduce((s,g)=>s+g.target,0);
   const totalPercent = Math.min(Math.round((totalSaved/totalTarget)*100),100);
 
-  const handleDeposit = useCallback(async () => {
+  const handleDeposit = useCallback(() => {
     if(!selectedGoal) return;
     const amt = customAmount?Number(customAmount):depositAmount;
     if(isNaN(amt)||amt<=0) return;
     setCoinRain(true);setShakeJar(true);
-    try{
-      const res=await fetch("/api/wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({goalId:selectedGoal.id,amount:amt})});
-      const data=await res.json();
-      if(data.success&&data.data)setGoals(p=>p.map(g=>g.id===selectedGoal.id?{...g,saved:data.data.saved}:g))
-    }catch{setGoals(p=>p.map(g=>g.id===selectedGoal.id?{...g,saved:Math.min(g.saved+amt,g.target)}:g))}
+    const result = clientStore.deposit(selectedGoal.id, amt);
+    if (result) {
+      setGoals(p=>p.map(g=>g.id===selectedGoal.id?{...g,saved:result.saved}:g));
+    } else {
+      setGoals(p=>p.map(g=>g.id===selectedGoal.id?{...g,saved:Math.min(g.saved+amt,g.target)}:g));
+    }
     setTimeout(()=>{setCoinRain(false);setShakeJar(false)},2000);
     setShowDeposit(false);setCustomAmount("");
   },[selectedGoal,depositAmount,customAmount]);

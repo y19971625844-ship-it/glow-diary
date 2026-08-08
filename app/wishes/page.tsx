@@ -3,8 +3,9 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Plus, CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { clientStore, WishRecord } from "@/lib/data/client-store";
 
-interface Wish { id:number; title:string; progress:number; status:"progress"|"completed"; deadline:string; }
+interface Wish { id:string; title:string; progress:number; status:"progress"|"completed"; deadline:string; }
 
 function StarField() {
   const stars = Array.from({length:12},(_,i)=>({id:i,x:Math.random()*100,y:Math.random()*60,delay:Math.random()*3,duration:2+Math.random()*3}));
@@ -19,18 +20,17 @@ export default function WishPage() {
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    fetch("/api/wishes").then(r=>r.json()).then(d=>{if(d.success&&d.data)setWishes(d.data.map((w:{id:string;title:string;progress:number;status:string;targetDate:string})=>({id:Number(w.id)||Date.now(),title:w.title,progress:w.progress,status:(w.status==="completed"?"completed":"progress")as"progress"|"completed",deadline:w.targetDate})))}).catch(()=>{});
+    const ws = clientStore.getWishes();
+    setWishes(ws.map((w:WishRecord)=>({id:w.id,title:w.title,progress:w.progress,status:w.status as "progress"|"completed",deadline:w.targetDate||"未来可期"})));
   }, []);
 
-  const handleAddWish = async (e:React.FormEvent) => {
+  const handleAddWish = (e:React.FormEvent) => {
     e.preventDefault();
     if(!newWishTitle.trim()||creating) return;
     setCreating(true);setNewStarAnim(true);
-    try{
-      const res=await fetch("/api/wishes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:newWishTitle})});
-      const data=await res.json();
-      if(data.success&&data.data){const w=data.data;setWishes(p=>[{id:Number(w.id)||Date.now(),title:w.title,progress:w.progress,status:"progress",deadline:w.targetDate},...p])}
-    }catch{setWishes(p=>[{id:Date.now(),title:newWishTitle,progress:10,status:"progress",deadline:"未来可期"},...p])}finally{setCreating(false);setNewWishTitle("");setIsCreating(false);setTimeout(()=>setNewStarAnim(false),1500)}
+    const w = clientStore.addWish({userId:"demo-user",title:newWishTitle.trim(),category:"成长",createdTime:new Date().toISOString()});
+    setWishes(p=>[{id:w.id,title:w.title,progress:w.progress,status:"progress",deadline:w.targetDate||"未来可期"},...p]);
+    setCreating(false);setNewWishTitle("");setIsCreating(false);setTimeout(()=>setNewStarAnim(false),1500);
   };
 
   return (

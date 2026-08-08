@@ -3,6 +3,8 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X, Loader2 } from "lucide-react";
+import { clientStore } from "@/lib/data/client-store";
+import { getAIConfig, hasAIConfig } from "@/lib/data/ai-config";
 
 interface Message { sender: "lumi" | "user"; text: string; }
 
@@ -55,8 +57,28 @@ export default function LumiAssistant() {
     if (!input.trim() || loading) return;
     const userMsg: Message = { sender: "user", text: input };
     setMessages((prev) => [...prev, userMsg]); setInput(""); setLoading(true);
+
+    // 收集用户上下文
+    const moods = clientStore.getMoods();
+    const garden = clientStore.getGarden();
+    const wishes = clientStore.getWishes();
+    const gardenStage = garden.plants?.[0]?.stage ?? 0;
+    const plantNames = ["小种子", "嫩芽", "向阳花"];
+    const context = {
+      recentMoods: moods.slice(0, 5),
+      garden: { energyLife: garden.energyLife, plantName: plantNames[gardenStage] || "小种子" },
+      activeWishes: wishes.filter((w: any) => w.status === "progress").map((w: any) => w.title),
+    };
+
+    // 读取本地AI配置（用户可在Profile设置）
+    const aiConfig = hasAIConfig() ? getAIConfig() : null;
+
     try {
-      const res = await fetch("/api/lumi/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [...messages, userMsg] }) });
+      const res = await fetch("/api/lumi/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [...messages, userMsg], context, aiConfig }),
+      });
       const data = await res.json();
       setMessages((prev) => [...prev, { sender: "lumi", text: data.data?.text || "刚才走神了……☁️" }]);
     } catch {

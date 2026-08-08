@@ -1,45 +1,39 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Cloud, Sparkles, Star, Heart, Smile, PiggyBank, BookOpen, Moon } from "lucide-react";
 import Link from "next/link";
+import { clientStore } from "@/lib/data/client-store";
+import DailyCheckIn from "@/components/DailyCheckIn";
+import DailyQuote from "@/components/DailyQuote";
 
 type TimeState = "morning" | "afternoon" | "night";
-
-function AnimatedDays({ days }: { days: number }) {
-  const [c, setC] = useState(0);
-  useEffect(() => {
-    let s: number | null = null;
-    const a = (t: number) => {
-      if (!s) s = t;
-      setC(Math.floor(Math.min((t - s) / 1200, 1) * days));
-      if ((t - s) / 1200 < 1) requestAnimationFrame(a);
-    };
-    requestAnimationFrame(a);
-  }, [days]);
-  return <span>{c}</span>;
-}
 
 export default function HomeRoom() {
   const [timeState, setTimeState] = useState<TimeState>("morning");
   const [greetingText, setGreetingText] = useState("");
   const [weatherTemp] = useState(() => Math.floor(Math.random() * 8 + 18));
+  const [gardenEnergy, setGardenEnergy] = useState(0);
+  const [streak, setStreak] = useState(0);
 
   useEffect(() => {
     const h = new Date().getHours();
     if (h >= 6 && h < 12) { setTimeState("morning"); setGreetingText("早安呀，今天也要被阳光偏爱 🌷"); }
     else if (h >= 12 && h < 18) { setTimeState("afternoon"); setGreetingText("下午好，记得给自己泡一杯茶 ☕"); }
     else { setTimeState("night"); setGreetingText("夜深了，今天辛苦啦 🌙"); }
+
+    // 读取花园和签到数据
+    const garden = clientStore.getGarden();
+    setGardenEnergy(garden.energyLife);
+    setStreak(clientStore.getStreak());
   }, []);
 
-  // 深空梦幻渐变——按时间态调色
   const bgMap: Record<TimeState, string> = {
     morning: "from-[#2A1A4A] via-[#1B1238]",
     afternoon: "from-[#241845] via-[#1B1238]",
     night: "from-[#1A1033] via-[#0F0820]",
   };
-  // 月光强调色——柔化
   const accentMap: Record<TimeState, string> = {
     morning: "from-sakura/15 to-champagne/15",
     afternoon: "from-sage/15 to-sakura/10",
@@ -59,76 +53,84 @@ export default function HomeRoom() {
 
   return (
     <main className={`min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b ${bgMap[timeState]} transition-all duration-1500 relative`}>
-      <div className="relative z-10">
+      <div className="relative z-10 space-y-5">
         {/* 顶部问候 */}
-        <header className="flex justify-between items-center mb-6">
+        <header className="flex justify-between items-center">
           <motion.div initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }}>
-            <span className="text-xs text-sakura font-light tracking-wider uppercase">陪伴你的第 <AnimatedDays days={36} /> 天</span>
+            <span className="text-xs text-sakura font-light tracking-wider uppercase">
+              陪伴你的第 {streak > 0 ? streak : 1} 天
+            </span>
             <h1 className="text-xl font-light text-white mt-1 text-moonlight">{greetingText}</h1>
           </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}
-            className="w-11 h-11 rounded-full bg-sakura/15 border border-sakura/25 flex items-center justify-center shadow-glow cursor-pointer animate-moon-glow"
-          >
-            {timeState === "night" ? <Moon className="text-moonlight" size={20} /> : <Smile className="text-sakura" size={22} />}
-          </motion.div>
+          {/* 修复：头像按钮跳转Profile */}
+          <Link href="/profile">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+              whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}
+              className="w-11 h-11 rounded-full bg-sakura/15 border border-sakura/25 flex items-center justify-center shadow-glow cursor-pointer animate-moon-glow"
+            >
+              {timeState === "night" ? <Moon className="text-moonlight" size={20} /> : <Smile className="text-sakura" size={22} />}
+            </motion.div>
+          </Link>
         </header>
+
+        {/* 每日签到 */}
+        <DailyCheckIn />
+
+        {/* 每日治愈语录 */}
+        <DailyQuote />
 
         {/* 月光花园场景卡 */}
         <motion.section
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} whileHover={{ scale: 1.01 }} transition={{ duration: 0.9 }}
-          className={`relative w-full h-[340px] bg-gradient-to-br ${accentMap[timeState]} backdrop-blur-2xl rounded-card border border-white/10 shadow-soft p-6 flex flex-col justify-between overflow-hidden animate-moon-glow`}
+          className={`relative w-full h-[200px] bg-gradient-to-br ${accentMap[timeState]} backdrop-blur-2xl rounded-card border border-white/10 shadow-soft p-6 flex flex-col justify-between overflow-hidden animate-moon-glow`}
         >
-          {/* 装饰月光晕 */}
           <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-moonlight/10 blur-3xl animate-breathe" />
 
-          {/* 天气小标签 */}
           <div className="absolute top-4 right-5 flex items-center gap-1.5 px-3 py-1 bg-white/5 backdrop-blur-xl rounded-full text-xs text-gray-400 border border-white/10 z-10">
             <span className="w-2 h-2 rounded-full bg-sage animate-pulse" /> 微风微凉 {weatherTemp}°C
           </div>
 
-          {/* 中心花园场景 */}
           <div className="my-auto flex flex-col items-center justify-center text-center">
             <motion.div
               animate={{ scale: [1, 1.04, 1], rotate: [-1, 1, -1] }}
               transition={{ repeat: Infinity, duration: 6 }}
-              className="w-32 h-32 bg-sage/8 rounded-full flex items-center justify-center mb-4 border border-sage/15 shadow-glow-blue relative"
+              className="w-20 h-20 bg-sage/8 rounded-full flex items-center justify-center border border-sage/15 shadow-glow-blue relative"
             >
-              {/* 月晕光环 */}
               <div className="absolute inset-0 rounded-full border border-moonlight/20 animate-breathe" />
               <motion.span
                 animate={{ rotate: [-3, 3, -3] }}
                 transition={{ repeat: Infinity, duration: 5 }}
-                className="text-5xl"
-              >🌱</motion.span>
+                className="text-3xl"
+              >{gardenEnergy >= 30 ? (gardenEnergy >= 70 ? "🌸" : "🌿") : "🌱"}</motion.span>
             </motion.div>
-            <h2 className="text-sm font-light text-gray-200">小花园正在安静生长</h2>
-            <p className="text-xs text-gray-500 mt-1.5">今天还没有收到底部的雨露哦</p>
+            <h2 className="text-sm font-light text-gray-200 mt-2">
+              {gardenEnergy >= 70 ? "小花绽放啦！" : gardenEnergy >= 30 ? "嫩芽正在成长" : "小芽正在安静生长"}
+            </h2>
           </div>
 
-          {/* 底部状态条 */}
           <div className="flex justify-between items-center pt-3 border-t border-white/8 text-xs text-gray-400">
-            <span className="flex items-center gap-1"><Sparkles size={13} className="text-champagne" /> 花园能量：35%</span>
-            <span className="text-sakura font-light">我的小世界 🏡</span>
+            <span className="flex items-center gap-1"><Sparkles size={13} className="text-champagne" /> 花园能量：{gardenEnergy}%</span>
+            <Link href="/garden" className="text-sakura font-light hover:text-sakura-light transition-colors">去浇水 →</Link>
           </div>
         </motion.section>
 
         {/* 快捷入口 */}
-        <section className="mt-7">
+        <section>
           <p className="text-xs font-light text-gray-500 mb-3 ml-1 tracking-wide">今天想把什么留在这里？</p>
           <div className="grid grid-cols-2 gap-3.5">
             {shortcuts.map((it, i) => (
               <motion.div key={it.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.08 }}>
                 <Link
                   href={it.href}
-                  className="flex items-center gap-3 p-4 bg-white/4 backdrop-blur-xl rounded-card-sm border border-white/8 shadow-card hover:bg-white/8 hover:border-white/15 transition-all duration-500 group block"
+                  className="flex items-center gap-3 p-3.5 bg-white/4 backdrop-blur-xl rounded-card-sm border border-white/8 shadow-card hover:bg-white/8 hover:border-white/15 transition-all duration-500 group block"
+                  style={{ minHeight: "64px" }}
                 >
                   <motion.div
                     whileHover={{ scale: 1.12, rotate: 4 }}
-                    className={`w-11 h-11 rounded-2xl ${it.bg} flex items-center justify-center ${it.text} border border-current/10`}
+                    className={`w-10 h-10 rounded-2xl ${it.bg} flex items-center justify-center ${it.text} border border-current/10`}
                   >
-                    <it.icon size={20} strokeWidth={1.5} />
+                    <it.icon size={18} strokeWidth={1.5} />
                   </motion.div>
                   <div>
                     <h3 className="text-sm font-light text-gray-200">{it.label}</h3>
@@ -139,13 +141,13 @@ export default function HomeRoom() {
             ))}
           </div>
 
-          {/* Phase2 入口 */}
           <div className="grid grid-cols-2 gap-3.5 mt-3.5">
             {phase2.map((it, i) => (
               <motion.div key={it.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.08 }}>
                 <Link
                   href={it.href}
-                  className="flex items-center gap-3 p-4 bg-white/4 backdrop-blur-xl rounded-card-sm border border-sakura/15 shadow-card hover:bg-white/8 hover:border-sakura/30 transition-all duration-500 group block relative overflow-hidden"
+                  className="flex items-center gap-3 p-3.5 bg-white/4 backdrop-blur-xl rounded-card-sm border border-sakura/15 shadow-card hover:bg-white/8 hover:border-sakura/30 transition-all duration-500 group block relative overflow-hidden"
+                  style={{ minHeight: "64px" }}
                 >
                   {it.isNew && (
                     <motion.span
@@ -156,9 +158,9 @@ export default function HomeRoom() {
                   )}
                   <motion.div
                     whileHover={{ scale: 1.12, rotate: 4 }}
-                    className={`w-11 h-11 rounded-2xl ${it.bg} flex items-center justify-center ${it.text} border border-current/10`}
+                    className={`w-10 h-10 rounded-2xl ${it.bg} flex items-center justify-center ${it.text} border border-current/10`}
                   >
-                    <it.icon size={20} strokeWidth={1.5} />
+                    <it.icon size={18} strokeWidth={1.5} />
                   </motion.div>
                   <div>
                     <h3 className="text-sm font-light text-gray-200">{it.label}</h3>
@@ -173,7 +175,7 @@ export default function HomeRoom() {
         {/* Lumi 星灵悄悄说 */}
         <motion.section
           initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-          className="mt-6 p-4 bg-sakura/4 backdrop-blur-xl rounded-card-sm border border-sakura/15 flex items-start gap-3"
+          className="p-4 bg-sakura/4 backdrop-blur-xl rounded-card-sm border border-sakura/15 flex items-start gap-3"
         >
           <motion.div
             animate={{ scale: [1, 1.06, 1], opacity: [0.8, 1, 0.8] }}

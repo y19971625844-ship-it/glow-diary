@@ -4,13 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Home, Sparkles, Cloud, Star, User } from "lucide-react";
+import { Home, BookOpen, Wind, Sparkles, User } from "lucide-react";
 
 const navItems = [
   { name: "房间", path: "/", icon: Home },
+  { name: "日记", path: "/diary", icon: BookOpen },
+  { name: "放松", path: "/relax", icon: Wind },
   { name: "花园", path: "/garden", icon: Sparkles },
-  { name: "日记", path: "/diary", icon: Cloud },
-  { name: "愿望", path: "/wishes", icon: Star },
   { name: "我的", path: "/profile", icon: User },
 ];
 

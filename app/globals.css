@@ -5,6 +5,19 @@
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* 消除移动端300ms点击延迟 */
+  }
+
+  /* 所有可交互元素最小44px触摸目标 */
+  button, a, [role="button"], input, textarea, select {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   body {

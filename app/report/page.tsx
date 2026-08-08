@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Cloud, Star, Sprout, BookOpen, CalendarDays, ArrowLeft, Share2 } from "lucide-react";
 import Link from "next/link";
+import { clientStore } from "@/lib/data/client-store";
 import ShareCard, { ReportShareContent } from "@/components/ShareCard";
 
 interface ReportData { month:string;totalDays:number;recordDays:number;moods:Record<string,number>;diaryHighlights:{id:number;date:string;mood:string;content:string}[];garden:{plantName:string;growthStage:string;animals:string[];energyGained:number};wishes:{title:string;progress:number}[];lumiMessage:string; }
@@ -21,7 +22,20 @@ export default function ReportPage() {
   const [data, setData] = useState<ReportData>(EMPTY_REPORT);
   const [loading, setLoading] = useState(true);
   const [showShare, setShowShare] = useState(false);
-  useEffect(()=>{fetch("/api/report").then(r=>r.json()).then(d=>{if(d.success&&d.data)setData({month:d.data.month,totalDays:d.data.totalDays,recordDays:d.data.recordDays,moods:{happy:0,calm:0,tired:0,inspired:0,...d.data.moods},diaryHighlights:d.data.diaryHighlights||[],garden:d.data.garden||EMPTY_REPORT.garden,wishes:d.data.wishes||[],lumiMessage:d.data.lumiMessage})}).catch(()=>{}).finally(()=>setLoading(false))},[]);
+  useEffect(()=>{
+    const rd = clientStore.getReportData();
+    setData({
+      month: rd.month,
+      totalDays: rd.totalDays,
+      recordDays: rd.recordDays,
+      moods: rd.moodStats as Record<string,number>,
+      diaryHighlights: rd.diaryHighlights.map((d:any,i:number)=>({id:i,date:d.date,mood:d.moodType,content:d.content})),
+      garden: {plantName:rd.garden.stage>=2?"向阳花":rd.garden.stage>=1?"嫩芽":"小种子",growthStage:`能量${rd.garden.energyLife}%`,animals:[],energyGained:rd.garden.energyLife},
+      wishes: Array(rd.activeWishes).fill(0).map((_,i)=>({title:`愿望${i+1}`,progress:50})),
+      lumiMessage: rd.recordDays>0?"这个月你留下了温柔的光。每个被记录的日子都不会消失。":EMPTY_REPORT.lumiMessage,
+    });
+    setLoading(false);
+  },[]);
 
   return (
     <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#2A1A4A] via-[#1B1238]">
