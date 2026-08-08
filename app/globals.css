@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream text-gray-200 antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* 深空梦幻渐变背景——比死黑暖 */
+    background: linear-gradient(180deg, #1B1238 0%, #241845 35%, #1A1033 70%, #0F0820 100%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-sakura/30 text-white;
+  }
+}
+
+@layer components {
+  /* ====== 梦幻玻璃拟态（柔化版）====== */
+  .glass {
+    @apply bg-white/5 backdrop-blur-2xl border border-white/10;
+  }
+  .glass-card {
+    @apply glass rounded-card shadow-card;
+  }
+  .glass-panel {
+    @apply glass rounded-2xl shadow-soft;
+  }
+
+  /* 月光晕文字——替换霓虹发光，柔光大半径 */
+  .text-glow {
+    text-shadow: 0 0 25px rgba(255, 143, 177, 0.35), 0 0 50px rgba(255, 143, 177, 0.12);
+  }
+  .text-moonlight {
+    text-shadow: 0 0 20px rgba(245, 240, 255, 0.4), 0 0 40px rgba(245, 240, 255, 0.15);
+  }
+  .text-glow-purple {
+    text-shadow: 0 0 25px rgba(212, 165, 255, 0.35), 0 0 50px rgba(212, 165, 255, 0.12);
+  }
+  .text-glow-gold {
+    text-shadow: 0 0 20px rgba(255, 224, 138, 0.4), 0 0 40px rgba(255, 224, 138, 0.15);
+  }
+
+  /* 月光玻璃——边框带柔光 */
+  .glass-border-pink {
+    @apply bg-white/5 backdrop-blur-2xl border border-sakura/25 rounded-card shadow-glow;
+  }
+  .glass-border-purple {
+    @apply bg-white/5 backdrop-blur-2xl border border-fogpurple/25 rounded-card shadow-glow-purple;
+  }
+
+  /* ====== 按钮 ====== */
+  .btn-glass {
+    @apply inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-light
+      bg-white/10 backdrop-blur-xl border border-white/10 text-white/80
+      hover:bg-white/15 hover:border-white/20 hover:text-white
+      transition-all duration-500 active:scale-95;
+  }
+  .btn-glass-pink {
+    @apply btn-glass bg-sakura/20 border-sakura/30 text-sakura-light hover:bg-sakura/30 hover:border-sakura/50 hover:text-white shadow-glow;
+  }
+
+  /* ====== 页面容器 ====== */
+  .page-glass {
+    @apply min-h-screen pb-32 pt-8 px-5 transition-colors duration-1000;
+  }
+}
+
+@layer utilities {
+  /* 自定义滚动条——月光色 */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,143,177,0.25) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar { width: 3px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-sakura/25 rounded-full;
+  }
+}
+
+/* ============================================
+   梦幻星空动效系统
+   ——替换赛博朋克扫描线/霓虹脉冲
+   ============================================ */
+
+/* 缓慢呼吸——核心节奏，放慢 */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* 缓慢飘浮——星尘/粒子 */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* 星光闪烁——多层呼吸星光 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+
+/* 星尘上升——缓慢飘浮的小光点 */
+@keyframes stardustRise {
+  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+}
+
+/* 月晕呼吸——大半径柔光圈 */
+@keyframes moonGlow {
+  0%, 100% { box-shadow: 0 0 60px rgba(245, 240, 255, 0.12), 0 0 120px rgba(255, 143, 177, 0.05); }
+  50% { box-shadow: 0 0 80px rgba(245, 240, 255, 0.18), 0 0 160px rgba(255, 143, 177, 0.08); }
+}
+
+/* 极光带——横向柔光缓慢漂移 */
+@keyframes auroraDrift {
+  0% { transform: translateX(-30%) translateY(0); opacity: 0.3; }
+  50% { transform: translateX(30%) translateY(-10px); opacity: 0.5; }
+  100% { transform: translateX(-30%) translateY(0); opacity: 0.3; }
+}
+
+/* 星轨旋转——极慢 */
+@keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* 柔和摆动——植物 */
+@keyframes gentleSway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+
+/* 流光文字——保留但放慢、柔化 */
+@keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+
+/* 动画类 */
+.animate-spin-slow { animation: spin-slow 12s linear infinite; }
+.animate-breathe { animation: breathe 6s ease-in-out infinite; }
+.animate-float { animation: float 5s ease-in-out infinite; }
+.animate-float-delayed { animation: float 5s ease-in-out 0.8s infinite; }
+.animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
+.animate-twinkle-delayed { animation: twinkle 3s ease-in-out 1s infinite; }
+.animate-gentle-sway { animation: gentleSway 6s ease-in-out infinite; }
+.animate-moon-glow { animation: moonGlow 8s ease-in-out infinite; }
+
+/* 星光闪烁序列——多层不同节奏 */
+.star-1 { animation: twinkle 3s ease-in-out infinite; }
+.star-2 { animation: twinkle 4s ease-in-out 0.6s infinite; }
+.star-3 { animation: twinkle 3.5s ease-in-out 1.2s infinite; }
+.star-4 { animation: twinkle 4.5s ease-in-out 1.8s infinite; }
+.star-5 { animation: twinkle 3.8s ease-in-out 0.9s infinite; }
+
+/* 星尘层——全局背景飘浮粒子 */
+.stardust-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.stardust {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 224, 138, 0.7);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 224, 138, 0.5);
+  animation: stardustRise 18s linear infinite;
+}
+
+/* 极光带装饰层 */
+.aurora-band {
+  position: absolute;
+  width: 140%;
+  height: 200px;
+  left: -20%;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(212, 165, 255, 0.08) 30%,
+    rgba(255, 143, 177, 0.1) 50%,
+    rgba(143, 181, 255, 0.08) 70%,
+    transparent 100%);
+  filter: blur(40px);
+  animation: auroraDrift 20s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 月光星光层——全局背景星光 */
+.starfield-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}

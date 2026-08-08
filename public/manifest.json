@@ -1,0 +1,31 @@
+{
+  "name": "微光日记 · Glow Diary",
+  "short_name": "微光日记",
+  "description": "一个有呼吸感、随时间流转的私人数字空间。每天照顾自己一点点，生活就会慢慢变成喜欢的样子。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8F2",
+  "theme_color": "#F3C9D5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["lifestyle", "health", "social"],
+  "lang": "zh-CN",
+  "display_override": ["standalone", "minimal-ui"]
+}
