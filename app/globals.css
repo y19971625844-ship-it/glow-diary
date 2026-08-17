@@ -21,13 +21,17 @@
   }
 
   body {
-    @apply bg-cream text-gray-200 antialiased;
+    @apply text-gray-100 antialiased;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
       "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* 深空梦幻渐变背景——比死黑暖 */
-    background: linear-gradient(180deg, #1B1238 0%, #241845 35%, #1A1033 70%, #0F0820 100%);
+    /* 粉色豹纹底图——平铺铺满，营造女生治愈感 */
+    background-color: #E891B5;
+    background-image: url('/leopard-bg.png');
+    background-repeat: repeat;
+    background-size: 280px auto;
+    background-position: top center;
     background-attachment: fixed;
   }
 

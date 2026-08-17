@@ -6,9 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import BottomNav from "@/components/BottomNav";
 import LumiAssistant from "@/components/ai/LumiAssistant";
-import Starfield from "@/components/Starfield";
 import ClickSparkle from "@/components/ClickSparkle";
-import ShootingStarRain from "@/components/ShootingStarRain";
 import FloatingOrbs from "@/components/FloatingOrbs";
 
 function AuthGuard({ children }: { children: ReactNode }) {
@@ -27,14 +25,10 @@ function AuthGuard({ children }: { children: ReactNode }) {
   if (!isLoggedIn && pathname !== "/auth") return null;
 
   return (
-    <div className="w-full max-w-md min-h-screen relative shadow-2xl bg-cream overflow-hidden">
-      {/* 全局梦幻星空层 */}
-      <Starfield />
-      {/* 漂浮柔光球 */}
+    <div className="w-full max-w-md min-h-screen relative shadow-2xl bg-transparent">
+      {/* 漂浮柔光球（在豹纹上少量点缀，不抢戏） */}
       <FloatingOrbs />
-      {/* 随机流星雨 */}
-      <ShootingStarRain />
-      {/* 点击星光特效 */}
+      {/* 点击星光特效（核心交互，保留） */}
       <ClickSparkle />
       {/* 页面内容层 */}
       <div className="relative z-10">

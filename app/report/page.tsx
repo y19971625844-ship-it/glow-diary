@@ -38,7 +38,7 @@ export default function ReportPage() {
   },[]);
 
   return (
-    <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#2A1A4A] via-[#1B1238]">
+    <main className="min-h-screen pb-32 pt-8 px-5 bg-transparent">
       <header className="flex items-center justify-between mb-4">
         <Link href="/profile" className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10"><ArrowLeft size={18} className="text-gray-400"/></Link>
         <div className="flex items-center gap-2"><span className="text-xs text-sakura font-medium bg-sakura/10 px-3 py-1 rounded-full border border-sakura/20">月度成长报告</span>

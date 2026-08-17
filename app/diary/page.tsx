@@ -71,7 +71,7 @@ export default function DiaryPage() {
   };
 
   return (
-    <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#241845] via-[#1B1238] relative overflow-hidden">
+    <main className="min-h-screen pb-32 pt-8 px-5 bg-transparent relative overflow-hidden">
       <FloatingClouds/>
       <motion.header initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} className="flex justify-between items-center mb-6 relative z-10">
         <div><span className="text-xs text-fogpurple font-light tracking-wider uppercase">云朵信箱</span><h1 className="text-xl font-light text-white mt-0.5">记录今日微光 ☁️</h1></div>

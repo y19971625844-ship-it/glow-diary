@@ -40,7 +40,7 @@ export default function ProfilePage() {
   ];
 
   return (
-    <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#2A1A4A] via-[#1B1238]">
+    <main className="min-h-screen pb-32 pt-8 px-5 bg-transparent">
       <motion.header initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
         <div>
           <span className="text-xs text-sakura font-light tracking-wider uppercase">个人成长档案</span>

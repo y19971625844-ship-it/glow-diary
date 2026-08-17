@@ -447,7 +447,7 @@ export default function RelaxPage() {
   ];
 
   return (
-    <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#1A1538] via-[#1B1238] relative overflow-hidden">
+    <main className="min-h-screen pb-32 pt-8 px-5 bg-transparent relative overflow-hidden">
       <StarField />
 
       <motion.header initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}

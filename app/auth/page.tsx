@@ -20,7 +20,7 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#2A1A4A] via-[#1B1238] to-[#0F0820]">
+    <main className="min-h-screen flex flex-col items-center justify-center px-6 bg-transparent">
       {step === "welcome" ? (
         <div className="text-center max-w-xs">
           <motion.div initial={{scale:0}} animate={{scale:1}} transition={{type:"spring",stiffness:200,damping:15}} className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-sakura/20 to-champagne/20 flex items-center justify-center text-5xl mb-6 border border-sakura/20 shadow-glow">🌸</motion.div>

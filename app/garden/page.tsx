@@ -51,7 +51,7 @@ export default function GardenPage() {
   }, [wateredToday, energy]);
 
   return (
-    <main className="min-h-screen pb-32 pt-8 px-5 bg-gradient-to-b from-[#1A3328] via-[#1B1238] transition-colors duration-1000">
+    <main className="min-h-screen pb-32 pt-8 px-5 bg-transparent transition-colors duration-1000">
       <motion.header initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} className="flex justify-between items-center mb-6">
         <div><span className="text-xs text-sage font-medium tracking-wider uppercase">生生不息的小世界</span><h1 className="text-xl font-semibold text-white mt-0.5">我的微光花园 🌻</h1></div>
         <motion.div whileHover={{scale:1.1,rotate:15}} className="w-10 h-10 rounded-full bg-sage/10 border border-sage/30 flex items-center justify-center shadow-glow"><Sparkles className="text-sage" size={20}/></motion.div>

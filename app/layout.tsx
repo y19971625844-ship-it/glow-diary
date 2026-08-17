@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body className="bg-cream-dark flex justify-center min-h-screen">
+      <body className="flex justify-center min-h-screen">
         <AppShell>{children}</AppShell>
       </body>
     </html>

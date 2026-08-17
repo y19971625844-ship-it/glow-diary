@@ -30,9 +30,9 @@ export default function HomeRoom() {
   }, []);
 
   const bgMap: Record<TimeState, string> = {
-    morning: "from-[#2A1A4A] via-[#1B1238]",
-    afternoon: "from-[#241845] via-[#1B1238]",
-    night: "from-[#1A1033] via-[#0F0820]",
+    morning: "from-pink-200/10 via-transparent",
+    afternoon: "from-rose-200/10 via-transparent",
+    night: "from-purple-200/10 via-transparent",
   };
   const accentMap: Record<TimeState, string> = {
     morning: "from-sakura/15 to-champagne/15",
